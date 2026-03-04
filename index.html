@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="AI Fake Info Checker - Verify the authenticity of text, images, videos, and links using advanced AI analysis.">
+    <title>AI Fake Info Checker | Fact Check Tool</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="light-mode">
+    <!-- hidden name for accessibility/first line -->
+    <div class="visually-hidden">AI Checker</div>
+    <script>
+        // require login; if missing, send to login page
+        if (!localStorage.getItem('demoUser')) {
+            window.location.href = 'login.html';
+        }
+    </script>
+    <!-- Background Elements -->
+    <canvas id="bgCanvas"></canvas>
+    <div class="bg-shape circle-1"></div>
+    <div class="bg-shape circle-2"></div>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>AI Checker</span>
+        </div>
+        <div class="nav-links">
+            <button id="historyBtn" class="nav-btn"><i class="fa-solid fa-clock-rotate-left"></i> History</button>
+            <button id="adminBtn" class="nav-btn"><i class="fa-solid fa-user-shield"></i> Admin</button>
+            <div class="dropdown">
+                <button class="nav-btn"><i class="fa-solid fa-bars"></i> More <i class="fa-solid fa-chevron-down"
+                        style="font-size: 0.7rem;"></i></button>
+                <div class="dropdown-content">
+                    <a href="about.html"><i class="fa-solid fa-circle-info"></i> About</a>
+                    <a href="contact.html"><i class="fa-solid fa-envelope"></i> Contact</a>
+                    <a href="feedback.html"><i class="fa-solid fa-comment-dots"></i> Feedback</a>
+                </div>
+            </div>
+            <button id="loginBtn" class="nav-btn primary"><i class="fa-solid fa-right-to-bracket"></i> Login</button>
+            <button id="themeToggle" class="theme-btn"><i class="fa-solid fa-moon"></i></button>
+        </div>
+    </nav>
+
+    <!-- Main Dashboard -->
+    <main class="dashboard-container">
+        <div class="dashboard-layout">
+            <div class="main-content">
+                <section class="intro-section" style="padding:2rem 0; text-align:center;">
+                    <p>In today’s digital age, news spreads rapidly through websites and social media, making it easy
+                        for false
+                        or misleading information to reach millions. An AI Fake News Checker is a system designed to
+                        automatically detect and evaluate the credibility of news articles using artificial intelligence
+                        and
+                        natural language processing. The system analyzes both the content of the news and the
+                        reliability of its
+                        source, assigns a credibility score, and predicts whether the news is real or fake. By combining
+                        AI
+                        models with source verification and data pipeline processing, this tool helps users make
+                        informed
+                        decisions and reduce the spread of misinformation.</p>
+                </section>
+                <header class="dashboard-header">
+                    <h1>AI Fake News Checker</h1>
+                    <p>Analyze content for authenticity, AI generation, and misleading information.</p>
+                </header>
+
+                <!-- Analysis Tabs -->
+                <div class="tabs-container">
+                    <button class="tab-btn active" data-tab="text-tab"><i class="fa-solid fa-align-left"></i> Text
+                        Analysis</button>
+                    <button class="tab-btn" data-tab="image-tab"><i class="fa-solid fa-image"></i> Image
+                        Analysis</button>
+                    <button class="tab-btn" data-tab="video-tab"><i class="fa-solid fa-video"></i> Video / Link</button>
+                </div>
+
+                <!-- Content Area -->
+                <div class="content-area">
+                    <!-- Text Analysis Tab -->
+                    <section id="text-tab" class="tab-content active">
+                        <div class="input-group">
+                            <label for="textInput">Enter text to verify:</label>
+                            <textarea id="textInput"
+                                placeholder="Paste news articles, social media posts, or essays here..."></textarea>
+                            <div class="action-bar">
+                                <span class="word-count" id="wordCount">0 words</span>
+                                <button id="checkTextBtn" class="analyze-btn"><i
+                                        class="fa-solid fa-magnifying-glass chart-icon"></i> Check Info</button>
+                            </div>
+                        </div>
+
+                        <!-- Results Section (Hidden initially) -->
+                        <div id="textResults" class="results-container hidden">
+                            <div class="result-header">
+                                <h3>Analysis Results</h3>
+                                <span class="confidence-badge">High Confidence</span>
+                            </div>
+
+                            <div class="score-cards">
+                                <div class="score-card">
+                                    <h4>AI Generated Probability</h4>
+                                    <div class="progress-wrapper">
+                                        <div class="progress-bar-container">
+                                            <div class="progress-bar ai-prob" id="textAiProgress" style="width: 0%">
+                                            </div>
+                                        </div>
+                                        <span class="score-value" id="textAiScore">0%</span>
+                                    </div>
+                                </div>
+                                <div class="score-card">
+                                    <h4>Misleading Content Risk</h4>
+                                    <div class="progress-wrapper">
+                                        <div class="progress-bar-container">
+                                            <div class="progress-bar fake-prob" id="textFakeProgress" style="width: 0%">
+                                            </div>
+                                        </div>
+                                        <span class="score-value" id="textFakeScore">0%</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="detailed-analysis">
+                                <h4>Highlighted Content</h4>
+                                <div id="highlightedText" class="highlight-box">
+                                    <!-- JS will inject highlighted text here -->
+                                </div>
+
+                                <div class="explanation-panel">
+                                    <h4><i class="fa-solid fa-circle-info"></i> AI Explanation</h4>
+                                    <p id="textExplanation">Awaiting analysis...</p>
+                                    <div class="suggested-sources">
+                                        <strong>Verified Sources:</strong>
+                                        <ul id="verifiedSourcesList">
+                                        </ul>
+                                    </div>
+                                </div>
+                                <button class="report-btn"><i class="fa-solid fa-download"></i> Generate PDF
+                                    Report</button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Image Analysis Tab -->
+                    <section id="image-tab" class="tab-content">
+                        <div class="upload-container" id="imageDropZone">
+                            <input type="file" id="imageInput" accept="image/png, image/jpeg, image/webp" hidden>
+                            <div class="upload-ui">
+                                <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                                <h3>Drag & Drop Image Here</h3>
+                                <p>or</p>
+                                <button class="upload-btn"
+                                    onclick="document.getElementById('imageInput').click()">Browse
+                                    Files</button>
+                                <p class="file-limits">Supports JPG, PNG (Max 5MB)</p>
+                            </div>
+                            <div class="image-preview-container hidden" id="imagePreviewContainer">
+                                <img id="imagePreview" src="" alt="Image Preview">
+                                <button id="removeImageBtn" class="remove-btn"><i
+                                        class="fa-solid fa-xmark"></i></button>
+                            </div>
+                        </div>
+                        <div class="action-bar centered">
+                            <button id="checkImageBtn" class="analyze-btn" disabled><i
+                                    class="fa-solid fa-magnifying-glass"></i>
+                                Analyze Image</button>
+                        </div>
+
+                        <!-- Image Results -->
+                        <div id="imageResults" class="results-container hidden">
+                            <div class="result-header">
+                                <h3>Image Authenticity Check</h3>
+                            </div>
+                            <div class="verdict-banner" id="imageVerdict">
+                                <!-- Filled via JS -->
+                            </div>
+                            <div class="score-cards">
+                                <div class="score-card">
+                                    <h4>Manipulation Probability</h4>
+                                    <div class="progress-wrapper">
+                                        <div class="progress-bar-container">
+                                            <div class="progress-bar fake-prob" id="imageFakeProgress"
+                                                style="width: 0%"></div>
+                                        </div>
+                                        <span class="score-value" id="imageFakeScore">0%</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="explanation-panel">
+                                <h4><i class="fa-solid fa-microscope"></i> Forensics Data</h4>
+                                <ul id="imageForensicsList" class="forensics-list">
+                                </ul>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Video / Link Analysis Tab -->
+                    <section id="video-tab" class="tab-content">
+                        <div class="input-group">
+                            <label>Paste Link or Upload Video</label>
+                            <div class="url-input-wrapper">
+                                <i class="fa-solid fa-link"></i>
+                                <input type="url" id="linkInput" placeholder="https://example.com/article...">
+                                <button id="checkLinkBtn" class="analyze-btn small"><i class="fa-solid fa-bolt"></i>
+                                    Scan
+                                    URL</button>
+                            </div>
+                        </div>
+
+                        <div class="divider"><span>OR</span></div>
+
+                        <div class="upload-container" id="videoDropZone">
+                            <input type="file" id="videoInput" accept="video/mp4, video/webm" hidden>
+                            <div class="upload-ui">
+                                <i class="fa-solid fa-film upload-icon"></i>
+                                <h3>Upload Video for Deepfake Detection</h3>
+                                <button class="upload-btn"
+                                    onclick="document.getElementById('videoInput').click()">Select
+                                    Video</button>
+                            </div>
+                            <div class="video-preview-container hidden" id="videoPreviewContainer">
+                                <i class="fa-solid fa-file-video"
+                                    style="font-size: 3rem; color: var(--primary-color); margin-bottom: 1rem;"></i>
+                                <p id="videoFileName" style="font-weight: 600;"></p>
+                                <button id="removeVideoBtn" class="remove-btn"
+                                    style="top: 10px; right: 10px; position: absolute;"><i
+                                        class="fa-solid fa-xmark"></i></button>
+                            </div>
+                        </div>
+
+                        <div class="action-bar centered hidden" id="videoActionBar">
+                            <button id="checkVideoBtn" class="analyze-btn"><i class="fa-solid fa-magnifying-glass"></i>
+                                Sequence
+                                Check</button>
+                        </div>
+
+                        <!-- Media Results -->
+                        <div id="mediaResults" class="results-container hidden">
+                            <div class="loader hidden" id="mediaLoader">
+                                <div class="spinner"></div>
+                                <p>Extracting frames and checking domain credibility...</p>
+                            </div>
+                            <div id="mediaResultData" class="hidden">
+                                <div class="verdict-banner warning" id="mediaVerdict">
+                                    <!-- Filled via JS -->
+                                </div>
+                                <div class="explanation-panel">
+                                    <h4><i class="fa-solid fa-chart-line"></i> Analysis Breakdown</h4>
+                                    <p id="mediaExplanation"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <aside class="side-panel">
+                <div class="about-card-top">
+                    <h2><i class="fa-solid fa-circle-info"></i> About AI Checker</h2>
+                    <p>Discover what powers our analysis, how we handle data, and our mission to fight misinformation.
+                    </p>
+                    <a href="about.html" class="submit-btn" style="text-align: center; text-decoration: none;">Learn
+                        More</a>
+                    <div class="designer-credit"
+                        style="margin-top: 1rem; border-top: 1px solid var(--border-color); padding-top: 0.5rem;">
+                        <p style="font-size: 0.8rem; color: var(--text-secondary);">Designed by <span
+                                class="highlight-name"
+                                style="color: var(--primary-color); font-weight: 600;">Vigneshwaran R</span></p>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- Global Community Comments Section -->
+        <section class="comments-section"
+            style="margin-top: 3rem; background: var(--surface-color); padding: 2rem; border-radius: 16px; border: 1px solid var(--border-color); box-shadow: var(--shadow-lg);">
+            <h3 style="margin-bottom: 1.5rem;"><i class="fa-solid fa-comments"></i> Community Discussion</h3>
+            <div class="comment-input" style="margin-bottom: 2rem;">
+                <textarea id="commentBox" placeholder="Share your thoughts on recent fake news or the tool..."
+                    style="width: 100%; min-height: 80px; padding: 1rem; border: 1px solid var(--border-color); border-radius: 8px; background: var(--input-bg); color: var(--text-primary); margin-bottom: 0.5rem;"></textarea>
+                <div style="text-align: right;">
+                    <button id="submitCommentBtn" class="submit-btn"
+                        style="width: auto; padding: 0.5rem 1.5rem; border-radius: 8px; border: none; background: var(--primary-color); color: white; cursor: pointer;">Post
+                        Comment</button>
+                </div>
+            </div>
+
+            <div class="comments-list" id="commentsList" style="display: flex; flex-direction: column; gap: 1rem;">
+                <div class="comment-item"
+                    style="padding: 1rem; background: var(--input-bg); border-radius: 8px; border: 1px solid var(--border-color);">
+                    <div style="font-weight: 600; font-size: 0.95rem; margin-bottom: 0.25rem;">Alex M. <span
+                            style="font-size: 0.8rem; color: var(--text-secondary); font-weight: 400; margin-left: 0.5rem;">2
+                            hours ago</span></div>
+                    <p style="font-size: 0.95rem;">This tool was amazing at detecting that viral moon video!</p>
+                </div>
+                <div class="comment-item"
+                    style="padding: 1rem; background: var(--input-bg); border-radius: 8px; border: 1px solid var(--border-color);">
+                    <div style="font-weight: 600; font-size: 0.95rem; margin-bottom: 0.25rem;">Sarah T. <span
+                            style="font-size: 0.8rem; color: var(--text-secondary); font-weight: 400; margin-left: 0.5rem;">5
+                            hours ago</span></div>
+                    <p style="font-size: 0.95rem;">I find the text analysis very robust. Any plans to add an API
+                        endpoint?</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+
+    <!-- Modals -->
+    <!-- Login Modal -->
+    <div class="modal-overlay" id="loginModal">
+        <div class="modal">
+            <button class="close-modal"><i class="fa-solid fa-xmark"></i></button>
+            <h2>Sign In</h2>
+            <p>Access your scan history and admin dashboard.</p>
+            <button type="button" id="gmailLoginBtn" class="gmail-btn"><i class="fa-brands fa-google"></i> Continue with
+                Gmail</button>
+            <div class="divider" style="margin: 1rem 0;"><span>OR</span></div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <input type="email" id="loginEmail" placeholder="Email Address" required>
+                </div>
+                <div class="form-group">
+                    <input type="password" placeholder="Password" required>
+                </div>
+                <button type="submit" class="submit-btn">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Gmail Verification Modal -->
+    <div class="modal-overlay" id="verifyModal">
+        <div class="modal">
+            <button class="close-modal"><i class="fa-solid fa-xmark"></i></button>
+            <h2>Verify Your Email</h2>
+            <p>We've sent a 6-digit verification code to your email <strong id="verifyEmailDisplay"></strong>.</p>
+            <form id="verifyForm">
+                <div class="form-group otp-group">
+                    <input type="text" maxlength="1" class="otp-input" required>
+                    <input type="text" maxlength="1" class="otp-input" required>
+                    <input type="text" maxlength="1" class="otp-input" required>
+                    <input type="text" maxlength="1" class="otp-input" required>
+                    <input type="text" maxlength="1" class="otp-input" required>
+                    <input type="text" maxlength="1" class="otp-input" required>
+                </div>
+                <button type="submit" class="submit-btn" id="verifySubmitBtn">Verify & Login</button>
+            </form>
+            <p style="margin-top: 1rem; font-size: 0.85rem; text-align: center;">Didn't receive the code? <a href="#"
+                    id="resendCodeBtn" style="color: var(--primary-color);">Resend</a></p>
+        </div>
+    </div>
+
+    <!-- History Modal -->
+    <div class="modal-overlay" id="historyModal">
+        <div class="modal large">
+            <button class="close-modal"><i class="fa-solid fa-xmark"></i></button>
+            <h2>Scan History</h2>
+            <div class="history-list">
+                <!-- entries will be injected here by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Modal -->
+    <div class="modal-overlay" id="adminModal">
+        <div class="modal">
+            <button class="close-modal"><i class="fa-solid fa-xmark"></i></button>
+            <h2>Admin Dashboard</h2>
+            <div class="admin-stats">
+                <div class="stat-box">
+                    <h3>Total Scans</h3>
+                    <p>1,245</p>
+                </div>
+                <div class="stat-box">
+                    <h3>Flags</h3>
+                    <p>832</p>
+                </div>
+            </div>
+            <p class="admin-note">Note: Full admin features require a backend connection.</p>
+        </div>
+    </div>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

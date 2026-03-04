@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - AI Fake News Checker</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="light-mode">
+    <!-- background is handled by CSS illustration/gradient -->
+    <main class="login-container">
+        <div class="login-card">
+            <div class="logo">
+                <i class="fa fa-shield-alt"></i>
+                <span>AI Checker</span>
+            </div>
+
+            <div class="auth-toggle">
+                <button id="showLogin" class="auth-toggle-btn active">Login</button>
+                <button id="showRegister" class="auth-toggle-btn">Register</button>
+            </div>
+
+            <div id="loginFormSection">
+                <h2 class="card-title">Welcome Back</h2>
+                <p class="tagline">Securely check fake news with your AI assistant.</p>
+                <form id="loginFormPage">
+                    <div class="input-wrapper">
+                        <label for="username" class="visually-hidden">Username</label>
+                        <i class="fa fa-user"></i>
+                        <input type="text" id="username" placeholder="Username" required />
+                        <span class="error-text" id="usernameError"></span>
+                    </div>
+                    <div class="input-wrapper">
+                        <label for="password" class="visually-hidden">Password</label>
+                        <i class="fa fa-lock"></i>
+                        <input type="password" id="password" placeholder="Password" required />
+                        <span class="error-text" id="passwordError"></span>
+                    </div>
+                    <div class="options">
+                        <label class="remember"><input type="checkbox" id="rememberMe"> Remember me</label>
+                        <a href="#" class="forgot-link">Forgot password?</a>
+                    </div>
+                    <button type="submit" class="submit-btn">Login</button>
+                </form>
+            </div>
+
+            <div id="registerFormSection" style="display: none;">
+                <h2 class="card-title">Create an Account</h2>
+                <p class="tagline">Join us to securely check fake news.</p>
+                <form id="registerFormPage">
+                    <div class="input-wrapper">
+                        <label for="regUsername" class="visually-hidden">Username</label>
+                        <i class="fa fa-user"></i>
+                        <input type="text" id="regUsername" placeholder="Username" required />
+                        <span class="error-text" id="regUsernameError"></span>
+                    </div>
+                    <div class="input-wrapper">
+                        <label for="regEmail" class="visually-hidden">Email</label>
+                        <i class="fa fa-envelope"></i>
+                        <input type="email" id="regEmail" placeholder="Email" required />
+                        <span class="error-text" id="regEmailError"></span>
+                    </div>
+                    <div class="input-wrapper">
+                        <label for="regPassword" class="visually-hidden">Password</label>
+                        <i class="fa fa-lock"></i>
+                        <input type="password" id="regPassword" placeholder="Password" required />
+                        <span class="error-text" id="regPasswordError"></span>
+                    </div>
+                    <div class="input-wrapper">
+                        <label for="confirmPassword" class="visually-hidden">Confirm Password</label>
+                        <i class="fa fa-lock"></i>
+                        <input type="password" id="confirmPassword" placeholder="Confirm Password" required />
+                        <span class="error-text" id="confirmPasswordError"></span>
+                    </div>
+                    <button type="submit" class="submit-btn">Sign Up</button>
+                </form>
+            </div>
+
+            <div class="social-section">
+                <span>or continue securely with</span>
+                <div class="social-icons">
+                    <button id="googleBtn" class="social-btn google"><i class="fab fa-google"></i>Google</button>
+                    <button id="facebookBtn" class="social-btn facebook"><i
+                            class="fab fa-facebook-f"></i>Facebook</button>
+                </div>
+                <p class="social-note">You will be redirected to the provider's secure authentication page.</p>
+            </div>
+            <p class="privacy-note">Your credentials are encrypted and never stored on this site.</p>
+        </div>
+    </main>
+
+    <script>
+        const loginToggle = document.getElementById('showLogin');
+        const registerToggle = document.getElementById('showRegister');
+        const loginSection = document.getElementById('loginFormSection');
+        const registerSection = document.getElementById('registerFormSection');
+
+        loginToggle.addEventListener('click', () => {
+            loginToggle.classList.add('active');
+            registerToggle.classList.remove('active');
+            loginSection.style.display = 'block';
+            registerSection.style.display = 'none';
+        });
+
+        registerToggle.addEventListener('click', () => {
+            registerToggle.classList.add('active');
+            loginToggle.classList.remove('active');
+            registerSection.style.display = 'block';
+            loginSection.style.display = 'none';
+        });
+
+        // if already logged in, go to main page
+        if (localStorage.getItem('demoUser')) {
+            window.location.href = 'index.html';
+        }
+
+        // restore remembered username if any
+        const remembered = JSON.parse(localStorage.getItem('rememberedUser') || 'null');
+        if (remembered && remembered.username) {
+            const userField = document.getElementById('username');
+            const chk = document.getElementById('rememberMe');
+            if (userField) userField.value = remembered.username;
+            if (chk) chk.checked = true;
+        }
+
+        document.getElementById('loginFormPage').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const userError = document.getElementById('usernameError');
+            const passError = document.getElementById('passwordError');
+            const userInp = document.getElementById('username');
+            const passInp = document.getElementById('password');
+
+            userError.textContent = '';
+            passError.textContent = '';
+            userInp.setAttribute('aria-invalid', 'false');
+            passInp.setAttribute('aria-invalid', 'false');
+
+            const username = userInp.value.trim();
+            const password = passInp.value;
+            let valid = true;
+
+            if (!username) {
+                userError.textContent = 'Username is required.';
+                userInp.parentElement.classList.add('shake');
+                userInp.setAttribute('aria-invalid', 'true');
+                valid = false;
+            }
+            if (password.length < 6) {
+                passError.textContent = 'Password must be at least 6 characters.';
+                passInp.parentElement.classList.add('shake');
+                passInp.setAttribute('aria-invalid', 'true');
+                valid = false;
+            }
+            if (!valid) {
+                setTimeout(() => {
+                    document.querySelectorAll('.input-wrapper.shake').forEach(el => el.classList.remove('shake'));
+                }, 300);
+                return;
+            }
+
+            const remember = document.getElementById('rememberMe').checked;
+            if (remember) {
+                localStorage.setItem('rememberedUser', JSON.stringify({ username }));
+            } else {
+                localStorage.removeItem('rememberedUser');
+            }
+
+            localStorage.setItem('demoUser', JSON.stringify({ username, password }));
+            alert('Login successful! Redirecting...');
+            window.location.href = 'index.html';
+        });
+
+        document.getElementById('registerFormPage').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const fields = [
+                { id: 'regUsername', err: 'regUsernameError' },
+                { id: 'regEmail', err: 'regEmailError' },
+                { id: 'regPassword', err: 'regPasswordError' },
+                { id: 'confirmPassword', err: 'confirmPasswordError' }
+            ];
+
+            fields.forEach(f => {
+                document.getElementById(f.err).textContent = '';
+                document.getElementById(f.id).setAttribute('aria-invalid', 'false');
+            });
+
+            const username = document.getElementById('regUsername').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            let valid = true;
+
+            if (!username) {
+                document.getElementById('regUsernameError').textContent = 'Username is required.';
+                document.getElementById('regUsername').parentElement.classList.add('shake');
+                valid = false;
+            }
+            if (!email) {
+                document.getElementById('regEmailError').textContent = 'Email is required.';
+                document.getElementById('regEmail').parentElement.classList.add('shake');
+                valid = false;
+            }
+            if (password.length < 6) {
+                document.getElementById('regPasswordError').textContent = 'Password must be at least 6 characters.';
+                document.getElementById('regPassword').parentElement.classList.add('shake');
+                valid = false;
+            }
+            if (password !== confirmPassword) {
+                document.getElementById('confirmPasswordError').textContent = 'Passwords do not match.';
+                document.getElementById('confirmPassword').parentElement.classList.add('shake');
+                valid = false;
+            }
+
+            if (!valid) {
+                setTimeout(() => {
+                    document.querySelectorAll('.input-wrapper.shake').forEach(el => el.classList.remove('shake'));
+                }, 300);
+                return;
+            }
+
+            localStorage.setItem('demoUser', JSON.stringify({ username, password }));
+            alert('Registration successful! Redirecting...');
+            window.location.href = 'index.html';
+        });
+
+        // dummy social logins
+        document.getElementById('googleBtn').addEventListener('click', function () {
+            const fakeEmail = 'user@gmail.com';
+            localStorage.setItem('demoUser', JSON.stringify({ email: fakeEmail, provider: 'google' }));
+            alert('Logged in with Google as ' + fakeEmail + '. Redirecting...');
+            window.location.href = 'index.html';
+        });
+        document.getElementById('facebookBtn').addEventListener('click', function () {
+            const fakeEmail = 'user@facebook.com';
+            localStorage.setItem('demoUser', JSON.stringify({ email: fakeEmail, provider: 'facebook' }));
+            alert('Logged in with Facebook as ' + fakeEmail + '. Redirecting...');
+            window.location.href = 'index.html';
+        });
+    </script>
+    <script src="script.js"></script>
+</body>
+
+</html>

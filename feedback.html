@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback - AI Checker</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .star-rating {
+            display: flex;
+            flex-direction: row-reverse;
+            justify-content: flex-end;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .star-rating input {
+            display: none;
+        }
+
+        .star-rating label {
+            font-size: 2rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .star-rating input:checked~label,
+        .star-rating label:hover,
+        .star-rating label:hover~label {
+            color: var(--warning-color);
+        }
+    </style>
+</head>
+
+<body class="light-mode">
+    <script>
+        if (!localStorage.getItem('demoUser')) {
+            window.location.href = 'login.html';
+        }
+    </script>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>AI Checker</span>
+        </div>
+        <div class="nav-links">
+            <button id="historyBtn" class="nav-btn"><i class="fa-solid fa-clock-rotate-left"></i> History</button>
+            <button id="adminBtn" class="nav-btn"><i class="fa-solid fa-user-shield"></i> Admin</button>
+            <button id="loginBtn" class="nav-btn primary"><i class="fa-solid fa-right-to-bracket"></i> Login</button>
+            <a href="index.html" class="nav-btn">Home</a>
+            <a href="about.html" class="nav-btn">About</a>
+            <a href="contact.html" class="nav-btn">Contact</a>
+            <a href="feedback.html" class="nav-btn primary">Feedback</a>
+            <button id="themeToggle" class="theme-btn"><i class="fa-solid fa-moon"></i></button>
+        </div>
+    </nav>
+
+    <main class="dashboard-container">
+        <header class="dashboard-header">
+            <h1>We Value Your Feedback</h1>
+            <p>Tell us how we can improve your experience using the AI Fake News Checker.</p>
+        </header>
+
+        <div class="content-area" style="padding: 2rem; max-width: 600px; margin: auto;">
+            <form id="feedbackForm">
+                <div class="form-group" style="margin-bottom: 1rem;">
+                    <label style="font-weight: 500; display: block; margin-bottom: 0.5rem;">Rate your
+                        experience:</label>
+                    <div class="star-rating">
+                        <input type="radio" id="star5" name="rating" value="5" /><label for="star5" title="5 stars"><i
+                                class="fa-solid fa-star"></i></label>
+                        <input type="radio" id="star4" name="rating" value="4" /><label for="star4" title="4 stars"><i
+                                class="fa-solid fa-star"></i></label>
+                        <input type="radio" id="star3" name="rating" value="3" /><label for="star3" title="3 stars"><i
+                                class="fa-solid fa-star"></i></label>
+                        <input type="radio" id="star2" name="rating" value="2" /><label for="star2" title="2 stars"><i
+                                class="fa-solid fa-star"></i></label>
+                        <input type="radio" id="star1" name="rating" value="1" /><label for="star1" title="1 star"><i
+                                class="fa-solid fa-star"></i></label>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-bottom: 1rem;">
+                    <select id="feedbackCategory" required
+                        style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 8px; background: var(--input-bg); color: var(--text-primary);">
+                        <option value="">Select Category</option>
+                        <option value="bug">Bug Report</option>
+                        <option value="feature">Feature Request</option>
+                        <option value="improvement">General Improvement</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 1rem;">
+                    <textarea id="feedbackText" placeholder="Please provide your detailed feedback..." rows="6"
+                        style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 8px; background: var(--input-bg); color: var(--text-primary); resize: vertical;"
+                        required></textarea>
+                </div>
+                <button type="submit" class="submit-btn"
+                    style="width: 100%; padding: 1rem; border: none; border-radius: 8px; background: var(--primary-color); color: white; font-weight: 600; cursor: pointer;">Submit
+                    Feedback</button>
+            </form>
+            <div id="feedbackSuccess" class="hidden"
+                style="margin-top:1.5rem;color:var(--success-color);text-align:center;padding:1rem;background:rgba(16, 185, 129, 0.1);border-radius:8px;">
+                <i class="fa-solid fa-circle-check" style="font-size: 2rem; margin-bottom: 0.5rem; display: block;"></i>
+                Thank you for your valuable feedback!
+            </div>
+        </div>
+    </main>
+
+    <footer class="about-footer">
+        <div class="footer-content">
+            <div class="footer-about">
+                <p>Need immediate assistance? Email us at <a
+                        href="mailto:support@aichecker.example">support@aichecker.example</a></p>
+            </div>
+            <div class="designer-credit">
+                <p>Designed by <span class="highlight-name">Vigneshwaran R</span></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Reuse modals from main page -->
+    <!-- (Normally modals would go here, simplified for brevity as per your structure) -->
+
+    <script>
+        document.getElementById('feedbackForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const ratingInput = document.querySelector('input[name="rating"]:checked');
+            if (!ratingInput) {
+                alert('Please select a star rating before submitting.');
+                return;
+            }
+
+            // Hide form and show success message
+            this.style.display = 'none';
+            document.getElementById('feedbackSuccess').classList.remove('hidden');
+        });
+    </script>
+    <script src="script.js"></script>
+</body>
+
+</html>
